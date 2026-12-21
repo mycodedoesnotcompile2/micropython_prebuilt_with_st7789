@@ -70,29 +70,29 @@ jobs:
         include:
           - IDF_TARGET: esp32
             BOARD: ESP32_GENERIC
-            MICROPYTHON_BOARD_REL_PATH: ports/esp32
+            BOARD_REL_PATH: ports/esp32
           
           - IDF_TARGET: esp32c3
             BOARD: ESP32_GENERIC_C3
-            MICROPYTHON_BOARD_REL_PATH: ports/esp32
+            BOARD_REL_PATH: ports/esp32
           
           - IDF_TARGET: esp32c6
             BOARD: ESP32_GENERIC_C6
-            MICROPYTHON_BOARD_REL_PATH: ports/esp32
+            BOARD_REL_PATH: ports/esp32
           
           - IDF_TARGET: esp32s2
             BOARD: ESP32_GENERIC_S2
-            MICROPYTHON_BOARD_REL_PATH: ports/esp32
+            BOARD_REL_PATH: ports/esp32
           
           - IDF_TARGET: esp32s3
             BOARD: ESP32_GENERIC_S3
-            MICROPYTHON_BOARD_REL_PATH: ports/esp32
+            BOARD_REL_PATH: ports/esp32
     
 
     env:
       IDF_TARGET: ${{ matrix.IDF_TARGET }}
       BOARD: ${{ matrix.BOARD }}
-      MICROPYTHON_BOARD_REL_PATH: ${{ matrix.MICROPYTHON_BOARD_REL_PATH }}
+      BOARD_REL_PATH: ${{ matrix.BOARD_REL_PATH }}
 
       MICROPYTHON_PREBUILT_LATEST_TAG: ${{ needs.checkout.outputs.MICROPYTHON_PREBUILT_LATEST_TAG }}
       MICROPYTHON_LATEST_RELEASE: ${{ needs.checkout.outputs.MICROPYTHON_LATEST_RELEASE }}
@@ -109,11 +109,18 @@ jobs:
           
           gh release download "$MICROPYTHON_LATEST_RELEASE" --repo "$MICROPYTHON_REPO_SHORT" --pattern "micropython-*.tar.xz"
           tar -xJf "micropython-$MICROPYTHON_VERSION_SHORT.tar.xz"
-          MICROPYTHON_ROOT_DIR="$PWD/micropython-$MICROPYTHON_VERSION_SHORT"
+          
+          MICROPYTHON_REL_DIR="micropython-$MICROPYTHON_VERSION_SHORT"
+          echo "MICROPYTHON_REL_DIR=$MICROPYTHON_REL_DIR" >> $GITHUB_ENV
+          
+          MICROPYTHON_ROOT_DIR="$PWD/$MICROPYTHON_REL_DIR"
           echo "MICROPYTHON_ROOT_DIR=$MICROPYTHON_ROOT_DIR" >> $GITHUB_ENV
 
-          MICROPYTHON_BOARD_FULL_PATH="$MICROPYTHON_ROOT_DIR/$MICROPYTHON_BOARD_REL_PATH"
+          MICROPYTHON_BOARD_FULL_PATH="$MICROPYTHON_ROOT_DIR/$BOARD_REL_PATH"
           echo "MICROPYTHON_BOARD_FULL_PATH=$MICROPYTHON_BOARD_FULL_PATH" >> $GITHUB_ENV
+
+          MICROPYTHON_BOARD_REL_PATH="MICROPYTHON_REL_DIR/BOARD_REL_PATH"
+          echo "MICROPYTHON_BOARD_REL_PATH=$MICROPYTHON_BOARD_REL_PATH" >> $GITHUB_ENV
 
           ST7789_ROOT_DIR="$PWD/ST7789"
           echo "ST7789_ROOT_DIR=$ST7789_ROOT_DIR" >> $GITHUB_ENV
@@ -128,8 +135,8 @@ jobs:
 
       - name: List folders and files
         run: | 
+          ls -alhd "$GITHUB_WORKSPACE/$MICROPYTHON_REL_DIR"
           ls -alhd "$MICROPYTHON_ROOT_DIR" "$MICROPYTHON_BOARD_FULL_PATH" "$ST7789_ROOT_DIR" "$ST7789_MICROPYTHON_CMAKE_FULL_PATH"
-          
       
       - name: Install dependencies
         run: | 
@@ -140,21 +147,25 @@ jobs:
                         pkg-config python3 python3-pip python3-venv unzip wget
 
       - name: Build mpy-cross
-        run: |
-          cd "$MICROPYTHON_ROOT_DIR/mpy-cross"
-          make -j$(nproc)
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: ${{ env.IDF_VERSION }}
+          target: ${{ env.IDF_TARGET }}
+          path: ${{ env.MICROPYTHON_BOARD_REL_PATH }}/mpy-cross
+          command: make -j$(nproc)
+          
+      # - name: Build mpy-cross
+      #   run: |
+      #     cd "$MICROPYTHON_ROOT_DIR/mpy-cross"
+      #     make -j$(nproc)
 
       - name: Build MicroPython Firmware
         uses: espressif/esp-idf-ci-action@v1
         with:
           esp_idf_version: ${{ env.IDF_VERSION }}
           target: ${{ env.IDF_TARGET }}
-          path: ${{ env.MICROPYTHON_BOARD_FULL_PATH }}
+          path: ${{ env.MICROPYTHON_BOARD_REL_PATH }}
           command: make -j$(nproc) BOARD=${{ env.BOARD }} USER_C_MODULES=${{ env.ST7789_MICROPYTHON_CMAKE_FULL_PATH }}
-      
-      # - name: Run build
-      #   run: |
-      #     make -j$(nproc) BOARD="$BOARD_NAME" BOARD_DIR="$GITHUB_WORKSPACE/ProMicro_config_files" SD="$SD" SOFTDEV_VERSION="$SOFTDEV_VERSION"
           
       - name: List build files
         run: |
