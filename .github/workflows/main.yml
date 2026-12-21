@@ -100,7 +100,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       
-      - name: Download MicroPython and 
+      - name: Download MicroPython and st7789
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -113,7 +113,9 @@ jobs:
           echo "MICROPYTHON_ROOT_DIR=$MICROPYTHON_ROOT_DIR" >> $GITHUB_ENV
 
           git clone --depth=1 "$ST7789_REPO" "$ST7789_ROOT_DIR"
-      
+          cd "$ST7789_ROOT_DIR"
+          ST7789_VERSION=$(git rev-parse --short HEAD)
+          echo "ST7789_VERSION=$ST7789_VERSION" >> $GITHUB_ENV
       
       - name: Install dependencies and set env vars
         run: | 
@@ -122,7 +124,7 @@ jobs:
           $APT install binutils-arm-none-eabi bison build-essential ccache cmake dfu-util flex gcc-arm-none-eabi git gperf libffi-dev libnewlib-arm-none-eabi libssl-dev libusb-1.0-0 ninja-build pkg-config python3 python3-pip python3-venv unzip wget
 
       - name: Build mpy-cross
-        run: 
+        run: |
           cd "$MICROPYTHON_ROOT_DIR/mpy-cross"
           make -j$(nproc)
 
@@ -133,41 +135,42 @@ jobs:
           esp_idf_version: ${{ env.IDF_VERSION }}
           target: ${{ env.IDF_TARGET }}
           path: ${{ env.MICROPYTHON_BOARD_REL_PATH }}
-          command: make BOARD=${{ env.BOARD }} USER_C_MODULES=${{ env.ST7789_ROOT_DIR }}/micropython.cmake
+          command: make -j$(nproc) BOARD=${{ env.BOARD }} USER_C_MODULES=${{ env.ST7789_ROOT_DIR }}/micropython.cmake
       
-      - name: Run build
-        run: |
-        
-        
-          make -j$(nproc) BOARD="$BOARD_NAME" BOARD_DIR="$GITHUB_WORKSPACE/ProMicro_config_files" SD="$SD" SOFTDEV_VERSION="$SOFTDEV_VERSION"
+      # - name: Run build
+      #   run: |
+      #     make -j$(nproc) BOARD="$BOARD_NAME" BOARD_DIR="$GITHUB_WORKSPACE/ProMicro_config_files" SD="$SD" SOFTDEV_VERSION="$SOFTDEV_VERSION"
           
       - name: List build files
         run: |
-          cd "$MICROPYTHON_NRF_PATH"
+          MICROPYTHON_BOARD_FULL_PATH_DIR="$MICROPYTHON_ROOT_DIR/$MICROPYTHON_BOARD_REL_PATH/"
+          echo "MICROPYTHON_BOARD_FULL_PATH_DIR=$MICROPYTHON_BOARD_FULL_PATH_DIR" >> $GITHUB_ENV
+          
+          cd "$MICROPYTHON_BOARD_FULL_PATH_DIR/"
           ls -alh build-*
           file build-*/firmware*
                 
       - name: Pack the build
         run: |
-          RELEASE_FNAME="micropython-$MICROPYTHON_LATEST_RELEASE-$SD-$SOFTDEV_VERSION.zip"
+          RELEASE_FNAME="micropython-$MICROPYTHON_LATEST_RELEASE-$BOARD-ST7789_$ST7789_VERSION.zip"
           RELEASE_FNAME_HASH="$RELEASE_FNAME.sha256.txt"
-          RELEASE_FNAME_PATH="$MICROPYTHON_ROOT_DIR/ports/nrf/$RELEASE_FNAME"
-          RELEASE_FNAME_HASH_PATH="$MICROPYTHON_ROOT_DIR/ports/nrf/$RELEASE_FNAME_HASH"
+          RELEASE_FNAME_PATH="$MICROPYTHON_BOARD_FULL_PATH_DIR/$RELEASE_FNAME"
+          RELEASE_FNAME_HASH_PATH="$MICROPYTHON_BOARD_FULL_PATH_DIR/$RELEASE_FNAME_HASH"
           
           echo "RELEASE_FNAME=$RELEASE_FNAME" >> $GITHUB_ENV
           echo "RELEASE_FNAME_HASH=$RELEASE_FNAME_HASH" >> $GITHUB_ENV
           echo "RELEASE_FNAME_PATH=$RELEASE_FNAME_PATH" >> $GITHUB_ENV
           echo "RELEASE_FNAME_HASH_PATH=$RELEASE_FNAME_HASH_PATH" >> $GITHUB_ENV
           
-          cd "$MICROPYTHON_ROOT_DIR/ports/nrf/"
-          zip -r "$RELEASE_FNAME" build-$BOARD_NAME-$SD/firmware.*
+          cd "$MICROPYTHON_BOARD_FULL_PATH_DIR"
+          zip -9 -r "$RELEASE_FNAME" build-$BOARD/firmware.*
           sha256sum --tag "$(basename "$RELEASE_FNAME")" | tee "$RELEASE_FNAME_HASH"
 
         
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: binary-${{ matrix.TARGET }}
+          name: binary-${{ env.BOARD }}
           path: |
             ${{ env.RELEASE_FNAME_PATH }}
             ${{ env.RELEASE_FNAME_HASH_PATH }}
@@ -202,7 +205,7 @@ jobs:
           mv -f *.sha256.txt "/tmp/hashes/"
   
      - name: Create a new Github release
-       uses: softprops/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228 #v3.0.2
+       uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 #v3.1.0
        with:
          make_latest: true
          body_path: ${{ env.RELEASE_NOTES }}
