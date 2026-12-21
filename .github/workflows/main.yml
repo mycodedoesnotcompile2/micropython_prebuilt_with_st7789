@@ -11,10 +11,7 @@ on:
 
 env:
   MICROPYTHON_REPO_SHORT: micropython/micropython
-  
   ST7789_REPO: https://github.com/russhughes/st7789_mpy.git
-  ST7789_ROOT_DIR: /tmp/st7789
-  ST7789_MICROPYTHON_CMAKE_FULL_PATH: /tmp/st7789/micropython.cmake
   
   IDF_VERSION: v5.5.7
   
@@ -107,21 +104,32 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cd /tmp/
+          cd "$GITHUB_WORKSPACE"
           MICROPYTHON_VERSION_SHORT="${MICROPYTHON_LATEST_RELEASE#v}"
           
           gh release download "$MICROPYTHON_LATEST_RELEASE" --repo "$MICROPYTHON_REPO_SHORT" --pattern "micropython-*.tar.xz"
           tar -xJf "micropython-$MICROPYTHON_VERSION_SHORT.tar.xz"
-          MICROPYTHON_ROOT_DIR="/tmp/micropython-$MICROPYTHON_VERSION_SHORT"
+          MICROPYTHON_ROOT_DIR="$PWD/micropython-$MICROPYTHON_VERSION_SHORT"
           echo "MICROPYTHON_ROOT_DIR=$MICROPYTHON_ROOT_DIR" >> $GITHUB_ENV
 
           MICROPYTHON_BOARD_FULL_PATH="$MICROPYTHON_ROOT_DIR/$MICROPYTHON_BOARD_REL_PATH"
           echo "MICROPYTHON_BOARD_FULL_PATH=$MICROPYTHON_BOARD_FULL_PATH" >> $GITHUB_ENV
 
+          ST7789_ROOT_DIR="$PWD/ST7789"
+          echo "ST7789_ROOT_DIR=$ST7789_ROOT_DIR" >> $GITHUB_ENV
           git clone --depth=1 "$ST7789_REPO" "$ST7789_ROOT_DIR"
+          
           cd "$ST7789_ROOT_DIR"
           ST7789_VERSION=$(git rev-parse --short HEAD)
           echo "ST7789_VERSION=$ST7789_VERSION" >> $GITHUB_ENV
+          
+          ST7789_MICROPYTHON_CMAKE_FULL_PATH="$PWD/micropython.cmake"
+          echo "ST7789_MICROPYTHON_CMAKE_FULL_PATH=$ST7789_MICROPYTHON_CMAKE_FULL_PATH" >> $GITHUB_ENV
+
+      - name: List folders and files
+        run: | 
+          ls -alhd "$MICROPYTHON_ROOT_DIR" "$MICROPYTHON_BOARD_FULL_PATH" "$ST7789_ROOT_DIR" "$ST7789_MICROPYTHON_CMAKE_FULL_PATH"
+          
       
       - name: Install dependencies
         run: | 
@@ -142,10 +150,6 @@ jobs:
           esp_idf_version: ${{ env.IDF_VERSION }}
           target: ${{ env.IDF_TARGET }}
           path: ${{ env.MICROPYTHON_BOARD_FULL_PATH }}
-          extra_docker_args: >-
-            -v ${{ env.MICROPYTHON_ROOT_DIR }}:/app/${{ github.repository }}/.build-micropython
-            -v ${{ env.ST7789_ROOT_DIR }}:${{ env.ST7789_ROOT_DIR }}
-            -e BOARD=${{ env.BOARD }}
           command: make -j$(nproc) BOARD=${{ env.BOARD }} USER_C_MODULES=${{ env.ST7789_MICROPYTHON_CMAKE_FULL_PATH }}
       
       # - name: Run build
