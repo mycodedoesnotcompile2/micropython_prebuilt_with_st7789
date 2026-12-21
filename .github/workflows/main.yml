@@ -74,9 +74,21 @@ jobs:
           - IDF_TARGET: esp32c3
             BOARD: ESP32_GENERIC_C3
             BOARD_REL_PATH: ports/esp32
+
+          - IDF_TARGET: esp32c5
+            BOARD: ESP32_GENERIC_C5
+            BOARD_REL_PATH: ports/esp32
           
           - IDF_TARGET: esp32c6
             BOARD: ESP32_GENERIC_C6
+            BOARD_REL_PATH: ports/esp32
+
+          - IDF_TARGET: esp32h2
+            BOARD: ESP32_GENERIC_H2
+            BOARD_REL_PATH: ports/esp32
+
+          - IDF_TARGET: esp32p4
+            BOARD: ESP32_GENERIC_P4
             BOARD_REL_PATH: ports/esp32
           
           - IDF_TARGET: esp32s2
@@ -86,7 +98,36 @@ jobs:
           - IDF_TARGET: esp32s3
             BOARD: ESP32_GENERIC_S3
             BOARD_REL_PATH: ports/esp32
-    
+          
+          # SEED XIAO #
+          - IDF_TARGET: esp32c3
+            BOARD: SEEED_XIAO_ESP32C3
+            BOARD_REL_PATH: ports/esp32
+            
+          - IDF_TARGET: esp32c5
+            BOARD: SEEED_XIAO_ESP32C5
+            BOARD_REL_PATH: ports/esp32
+
+          - IDF_TARGET: esp32c6
+            BOARD: SEEED_XIAO_ESP32C6
+            BOARD_REL_PATH: ports/esp32
+
+          - IDF_TARGET: esp32s3
+            BOARD: SEEED_XIAO_ESP32S3
+            BOARD_REL_PATH: ports/esp32
+
+          # WEMOS #
+          - IDF_TARGET: esp32c3
+            BOARD: LOLIN_C3_MINI
+            BOARD_REL_PATH: ports/esp32
+          
+          - IDF_TARGET: esp32s2
+            BOARD: LOLIN_S2_MINI
+            BOARD_REL_PATH: ports/esp32
+          
+          - IDF_TARGET: esp32s2
+            BOARD: LOLIN_S2_PICO
+            BOARD_REL_PATH: ports/esp32
 
     env:
       IDF_TARGET: ${{ matrix.IDF_TARGET }}
