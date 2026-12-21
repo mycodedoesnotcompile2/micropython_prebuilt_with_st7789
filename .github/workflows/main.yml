@@ -3,16 +3,15 @@ name: Build
 on:
   workflow_dispatch:
   schedule:
-   - cron: '5 5 * * *'
+   - cron: '37 1 * * *'
 
 
-# permissions:
-#   contents: write
+permissions:
+  contents: write
 
 env:
   MICROPYTHON_REPO_SHORT: micropython/micropython
   ST7789_REPO: https://github.com/russhughes/st7789_mpy.git
-  
   IDF_VERSION: v5.5.2
   
   BUILD_VERBOSE: 1
