@@ -1,9 +1,9 @@
 MicroPython with st7789 fast C driver
 ---------------------------------
 MicroPython builds with the russhughes "st7789_mpy" fast C library inside, for different targets
-* ESP32: ESP32_GENERIC, ESP32_GENERIC_C3, ESP32_GENERIC_C6, ESP32_GENERIC_H2, ESP32_GENERIC_S2, ESP32_GENERIC_S3
-* SEED XIAO: SEEED_XIAO_ESP32C3, SEEED_XIAO_ESP32C5, SEEED_XIAO_ESP32C6, SEEED_XIAO_ESP32S3
-* Wemos: LOLIN_C3_MINI, LOLIN_S2_MINI, LOLIN_S2_PICO
+* `ESP32`: ESP32_GENERIC, ESP32_GENERIC_C3, ESP32_GENERIC_C6, ESP32_GENERIC_H2, ESP32_GENERIC_S2, ESP32_GENERIC_S3
+* `SEED XIAO`: SEEED_XIAO_ESP32C3, SEEED_XIAO_ESP32C5, SEEED_XIAO_ESP32C6, SEEED_XIAO_ESP32S3
+* `WEMOS`: LOLIN_C3_MINI, LOLIN_S2_MINI, LOLIN_S2_PICO
 
 [Builds](https://github.com/mycodedoesnotcompile2/micropython_prebuilt_with_st7789/blob/main/.github/workflows/main.yml) are automatically done when there is a new stable MicroPython release (checked daily).  
 Releases are [here](https://github.com/mycodedoesnotcompile2/micropython_prebuilt_with_st7789/releases/latest).
