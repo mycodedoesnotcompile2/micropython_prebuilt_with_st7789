@@ -87,9 +87,10 @@ jobs:
             BOARD: ESP32_GENERIC_H2
             BOARD_REL_PATH: ports/esp32
 
-          - IDF_TARGET: esp32p4
-            BOARD: ESP32_GENERIC_P4
-            BOARD_REL_PATH: ports/esp32
+          # unknown kconfig symbol 'XTAL_FREQ_AUTO' assigned to 'y' in micropython-1.29.0/ports/esp32/build-ESP32_GENERIC_P4/sdkconfig.combined
+          # - IDF_TARGET: esp32p4
+          #   BOARD: ESP32_GENERIC_P4
+          #   BOARD_REL_PATH: ports/esp32
           
           - IDF_TARGET: esp32s2
             BOARD: ESP32_GENERIC_S2
