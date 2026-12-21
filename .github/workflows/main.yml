@@ -11,11 +11,14 @@ on:
 
 env:
   MICROPYTHON_REPO_SHORT: micropython/micropython
+  
   ST7789_REPO: https://github.com/russhughes/st7789_mpy.git
   ST7789_ROOT_DIR: /tmp/st7789
-  IDF_VERSION: v5.5.7
-  BUILD_VERBOSE: 1
+  ST7789_MICROPYTHON_CMAKE_FULL_PATH: /tmp/st7789/micropython.cmake
   
+  IDF_VERSION: v5.5.7
+  
+  BUILD_VERBOSE: 1
   APT: sudo apt -y -qq -o=Dpkg::Use-Pty=0
 
 defaults:
@@ -100,7 +103,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       
-      - name: Download MicroPython and st7789
+      - name: Download MicroPython + st7789 and set env vars
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -112,30 +115,34 @@ jobs:
           MICROPYTHON_ROOT_DIR="/tmp/micropython-$MICROPYTHON_VERSION_SHORT"
           echo "MICROPYTHON_ROOT_DIR=$MICROPYTHON_ROOT_DIR" >> $GITHUB_ENV
 
+          MICROPYTHON_BOARD_FULL_PATH="$MICROPYTHON_ROOT_DIR/$MICROPYTHON_BOARD_REL_PATH"
+          echo "MICROPYTHON_BOARD_FULL_PATH=$MICROPYTHON_BOARD_FULL_PATH" >> $GITHUB_ENV
+
           git clone --depth=1 "$ST7789_REPO" "$ST7789_ROOT_DIR"
           cd "$ST7789_ROOT_DIR"
           ST7789_VERSION=$(git rev-parse --short HEAD)
           echo "ST7789_VERSION=$ST7789_VERSION" >> $GITHUB_ENV
       
-      - name: Install dependencies and set env vars
+      - name: Install dependencies
         run: | 
           cd /tmp/
           $APT update
-          $APT install binutils-arm-none-eabi bison build-essential ccache cmake dfu-util flex gcc-arm-none-eabi git gperf libffi-dev libnewlib-arm-none-eabi libssl-dev libusb-1.0-0 ninja-build pkg-config python3 python3-pip python3-venv unzip wget
+          $APT install  binutils-arm-none-eabi bison build-essential ccache cmake dfu-util flex \
+                        gcc-arm-none-eabi git gperf libffi-dev libnewlib-arm-none-eabi libssl-dev libusb-1.0-0 ninja-build \
+                        pkg-config python3 python3-pip python3-venv unzip wget
 
       - name: Build mpy-cross
         run: |
           cd "$MICROPYTHON_ROOT_DIR/mpy-cross"
           make -j$(nproc)
 
-
       - name: Build MicroPython Firmware
         uses: espressif/esp-idf-ci-action@v1
         with:
           esp_idf_version: ${{ env.IDF_VERSION }}
           target: ${{ env.IDF_TARGET }}
-          path: ${{ env.MICROPYTHON_BOARD_REL_PATH }}
-          command: make -j$(nproc) BOARD=${{ env.BOARD }} USER_C_MODULES=${{ env.ST7789_ROOT_DIR }}/micropython.cmake
+          path: ${{ env.MICROPYTHON_BOARD_FULL_PATH }}
+          command: make -j$(nproc) BOARD=${{ env.BOARD }} USER_C_MODULES=${{ env.ST7789_MICROPYTHON_CMAKE_FULL_PATH }}
       
       # - name: Run build
       #   run: |
