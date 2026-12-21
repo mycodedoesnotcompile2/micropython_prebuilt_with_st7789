@@ -144,7 +144,7 @@ jobs:
         run: | 
           cd /tmp/
           $APT update
-          $APT install unzip
+          $APT install zip unzip
       
       - name: Build mpy-cross
         uses: espressif/esp-idf-ci-action@v1
@@ -154,10 +154,6 @@ jobs:
           path: ${{ env.MICROPYTHON_REL_DIR }}/mpy-cross
           command: make -j$(nproc)
           
-      # - name: Build mpy-cross
-      #   run: |
-      #     cd "$MICROPYTHON_ROOT_DIR/mpy-cross"
-      #     make -j$(nproc)
 
       - name: Build MicroPython Firmware
         uses: espressif/esp-idf-ci-action@v1
