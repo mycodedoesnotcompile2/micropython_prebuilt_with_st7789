@@ -13,7 +13,7 @@ env:
   MICROPYTHON_REPO_SHORT: micropython/micropython
   ST7789_REPO: https://github.com/russhughes/st7789_mpy.git
   
-  IDF_VERSION: v5.5.7
+  IDF_VERSION: v5.4.5
   
   BUILD_VERBOSE: 1
   APT: sudo apt -y -qq -o=Dpkg::Use-Pty=0
