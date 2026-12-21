@@ -143,7 +143,7 @@ jobs:
           target: ${{ env.IDF_TARGET }}
           path: ${{ env.MICROPYTHON_BOARD_FULL_PATH }}
           extra_docker_args: >-
-            -v ${{ env.MICROPYTHON_ROOT_DIR }}:${{ env.MICROPYTHON_ROOT_DIR }}
+            -v ${{ env.MICROPYTHON_ROOT_DIR }}:/app/${{ github.repository }}/.build-micropython
             -v ${{ env.ST7789_ROOT_DIR }}:${{ env.ST7789_ROOT_DIR }}
             -e BOARD=${{ env.BOARD }}
           command: make -j$(nproc) BOARD=${{ env.BOARD }} USER_C_MODULES=${{ env.ST7789_MICROPYTHON_CMAKE_FULL_PATH }}
