@@ -5,6 +5,8 @@ MicroPython builds with the russhughes "st7789_mpy" fast C library inside, for d
 * `SEED XIAO`: SEEED_XIAO_ESP32C3, SEEED_XIAO_ESP32C5, SEEED_XIAO_ESP32C6, SEEED_XIAO_ESP32S3
 * `WEMOS`: LOLIN_C3_MINI, LOLIN_S2_MINI, LOLIN_S2_PICO
 
+More targets to come in close future.  
+
 [Builds](https://github.com/mycodedoesnotcompile2/micropython_prebuilt_with_st7789/blob/main/.github/workflows/main.yml) are automatically done when there is a new stable MicroPython release (checked daily).  
 Releases are [here](https://github.com/mycodedoesnotcompile2/micropython_prebuilt_with_st7789/releases/latest).
 
