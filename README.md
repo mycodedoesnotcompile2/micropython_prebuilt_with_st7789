@@ -8,7 +8,7 @@ MicroPython builds with the russhughes "st7789_mpy" fast C library inside, for d
 * ESP32_GENERIC_S3
 
 [Builds](https://github.com/mycodedoesnotcompile2/micropython_prebuilt_with_st7789/blob/main/.github/workflows/main.yml) are automatically done when there is a new stable MicroPython release (checked daily).  
-Releases are [here](https://github.com/mycodedoesnotcompile2/micropython_prebuilt_with_st7789/releases/latest.
+Releases are [here](https://github.com/mycodedoesnotcompile2/micropython_prebuilt_with_st7789/releases/latest).
 
 Copyright and license
 ---------------------
