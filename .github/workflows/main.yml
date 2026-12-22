@@ -29,6 +29,7 @@ jobs:
       MICROPYTHON_PREBUILT_LATEST_TAG: ${{ steps.release_latest_tag.outputs.MICROPYTHON_PREBUILT_LATEST_TAG }}
       MICROPYTHON_LATEST_RELEASE: ${{ steps.release_commit_id.outputs.MICROPYTHON_LATEST_RELEASE }}
       MICROPYTHON_ST7789_LATEST_RELEASE: ${{ steps.release_commit_id.outputs.MICROPYTHON_ST7789_LATEST_RELEASE }}
+      ST7789MPY_LATEST_COMMIT: ${{ steps.release_commit_id.outputs.ST7789MPY_LATEST_COMMIT }}
     
     steps:
       - name: Get latest release tag of this repo
@@ -57,11 +58,14 @@ jobs:
 
           ST7789MPY_LATEST_COMMIT=$(gh api "repos/$ST7789_REPO_SHORT/commits/master" --jq '.sha[:7]')
           echo "ST7789MPY_LATEST_COMMIT: $ST7789MPY_LATEST_COMMIT"
+          echo "ST7789MPY_LATEST_COMMIT=$ST7789MPY_LATEST_COMMIT" >> "$GITHUB_OUTPUT"
+          echo "ST7789MPY_LATEST_COMMIT=$ST7789MPY_LATEST_COMMIT" >> "$GITHUB_ENV"
 
           MICROPYTHON_ST7789_LATEST_RELEASE="${MICROPYTHON_LATEST_RELEASE}-${ST7789MPY_LATEST_COMMIT}"
           echo "MICROPYTHON_ST7789_LATEST_RELEASE: $MICROPYTHON_ST7789_LATEST_RELEASE"
           echo "MICROPYTHON_ST7789_LATEST_RELEASE=$MICROPYTHON_ST7789_LATEST_RELEASE" >> $GITHUB_ENV
           echo "MICROPYTHON_ST7789_LATEST_RELEASE=$MICROPYTHON_ST7789_LATEST_RELEASE" >> $GITHUB_OUTPUT
+          
           
           # # case: no new commit => abort the workflow
           # if [[ $MICROPYTHON_PREBUILT_LATEST_TAG == $MICROPYTHON_ST7789_LATEST_RELEASE ]]; then
@@ -161,6 +165,7 @@ jobs:
       MICROPYTHON_PREBUILT_LATEST_TAG: ${{ needs.checkout.outputs.MICROPYTHON_PREBUILT_LATEST_TAG }}
       MICROPYTHON_LATEST_RELEASE: ${{ needs.checkout.outputs.MICROPYTHON_LATEST_RELEASE }}
       MICROPYTHON_ST7789_LATEST_RELEASE: ${{ needs.checkout.outputs.MICROPYTHON_ST7789_LATEST_RELEASE }}
+      ST7789MPY_LATEST_COMMIT: ${{ needs.checkout.outputs.ST7789MPY_LATEST_COMMIT }}
       
     steps:
       - uses: actions/checkout@v7
@@ -187,15 +192,26 @@ jobs:
           MICROPYTHON_BOARD_REL_PATH="$MICROPYTHON_REL_DIR/$BOARD_REL_PATH"
           echo "MICROPYTHON_BOARD_REL_PATH=$MICROPYTHON_BOARD_REL_PATH" >> $GITHUB_ENV
 
-          ST7789_ROOT_DIR="$PWD/ST7789"
-          echo "ST7789_ROOT_DIR=$ST7789_ROOT_DIR" >> $GITHUB_ENV
-          git clone --depth=1 "$ST7789_REPO" "$ST7789_ROOT_DIR"
+          # ST7789_ROOT_DIR="$PWD/ST7789"
+          # echo "ST7789_ROOT_DIR=$ST7789_ROOT_DIR" >> $GITHUB_ENV
+          # git clone --depth=1 "$ST7789_REPO" "$ST7789_ROOT_DIR"
           
-          cd "$ST7789_ROOT_DIR"
-          #ST7789_VERSION=$(git rev-parse --short HEAD)
-          ST7789_VERSION=$MICROPYTHON_ST7789_LATEST_RELEASE
-          echo "ST7789_VERSION=$ST7789_VERSION" >> $GITHUB_ENV
+          # cd "$ST7789_ROOT_DIR"
+          # #ST7789_VERSION=$(git rev-parse --short HEAD)
+          # ST7789_VERSION=$MICROPYTHON_ST7789_LATEST_RELEASE
+          # echo "ST7789_VERSION=$ST7789_VERSION" >> $GITHUB_ENV
 
+          ST7789_ROOT_DIR="$PWD/ST7789"
+          git clone --depth=1 --filter=blob:none "$ST7789_REPO" "$ST7789_ROOT_DIR"
+          git -C "$ST7789_ROOT_DIR" checkout --detach "$ST7789MPY_LATEST_COMMIT"
+          ST7789_ACTUAL_COMMIT=$(git -C "$ST7789_ROOT_DIR" rev-parse HEAD)
+          echo "ST7789 actual commit: $ST7789_ACTUAL_COMMIT"
+          
+          # Ensure the checked-out source matches the requested SHA
+          test "$ST7789_ACTUAL_COMMIT" = "$ST7789MPY_LATEST_COMMIT"
+          echo "ST7789_ROOT_DIR=$ST7789_ROOT_DIR" >> "$GITHUB_ENV"
+          
+          
           ST7789_MICROPYTHON_CMAKE_FULL_PATH="$ST7789_ROOT_DIR/micropython.cmake"
           echo "ST7789_MICROPYTHON_CMAKE_FULL_PATH=$ST7789_MICROPYTHON_CMAKE_FULL_PATH" >> $GITHUB_ENV
           
@@ -219,7 +235,11 @@ jobs:
           esp_idf_version: ${{ env.IDF_VERSION }}
           target: ${{ env.IDF_TARGET }}
           path: ${{ env.MICROPYTHON_BOARD_REL_PATH }}
-          command: make -j$(nproc) BOARD="${{ env.BOARD }}" BOARD_VARIANT="${{ env.BOARD_VARIANT }}" USER_C_MODULES="/app/${{ github.repository }}/ST7789/micropython.cmake"
+          command: |
+            make -j$(nproc) \
+            BOARD="${{ env.BOARD }}" \
+            ${BOARD_VARIANT:+BOARD_VARIANT="${BOARD_VARIANT}"} \
+            USER_C_MODULES="/app/${{ github.repository }}/ST7789/micropython.cmake"
           
       - name: List build files
         run: |
