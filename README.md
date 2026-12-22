@@ -1,6 +1,6 @@
 MicroPython with st7789 fast C driver
 ---------------------------------
-MicroPython builds with the russhughes ["st7789_mpy" fast C library](https://github.com/russhughes/st7789_mpy/) inside, for different targets:
+MicroPython builds with the [@russhughes "st7789_mpy" fast C library](https://github.com/russhughes/st7789_mpy/) inside, for different targets:
 * `ESP32`: ESP32_GENERIC, ESP32_GENERIC_C3, ESP32_GENERIC_C6, ESP32_GENERIC_H2, ESP32_GENERIC_S2, ESP32_GENERIC_S3
 * `SEED XIAO`: SEEED_XIAO_ESP32C3, SEEED_XIAO_ESP32C5, SEEED_XIAO_ESP32C6, SEEED_XIAO_ESP32S3
 * `WEMOS`: LOLIN_C3_MINI, LOLIN_S2_MINI, LOLIN_S2_PICO
