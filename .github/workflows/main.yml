@@ -255,7 +255,7 @@ jobs:
           
           cd "$MICROPYTHON_BOARD_FULL_PATH_DIR"
           #BUILD_DIR="build-${BOARD}${BOARD_VARIANT:+-$BOARD_VARIANT}"
-          BUILD_DIR="build-$BOARD"
+          BUILD_DIR="build-$BOARD_RELEASE"
           ls -alh "$BUILD_DIR"
           zip -9 -r "$RELEASE_FNAME" "$BUILD_DIR"/firmware.*
           
