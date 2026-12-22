@@ -1,4 +1,4 @@
-MicroPython with st7789 fast C driver
+MicroPython builds with st7789 fast C driver
 ---------------------------------
 MicroPython builds with the [@russhughes "st7789_mpy" fast C library](https://github.com/russhughes/st7789_mpy/) inside, for different targets:
 * Almost all [`esp32`](https://micropython.org/download/?port=esp32) targets and variants
