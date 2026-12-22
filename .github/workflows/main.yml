@@ -191,16 +191,14 @@ jobs:
 
           MICROPYTHON_BOARD_REL_PATH="$MICROPYTHON_REL_DIR/$BOARD_REL_PATH"
           echo "MICROPYTHON_BOARD_REL_PATH=$MICROPYTHON_BOARD_REL_PATH" >> $GITHUB_ENV
-
           
           ST7789_ROOT_DIR="$PWD/ST7789"
+          echo "ST7789_ROOT_DIR=$ST7789_ROOT_DIR" >> "$GITHUB_ENV"
           git clone --depth=1 --single-branch --branch master "$ST7789_REPO" "$ST7789_ROOT_DIR" 
           ST7789_ACTUAL_COMMIT=$(git -C "$ST7789_ROOT_DIR" rev-parse --short HEAD)
           echo "ST7789 actual commit: $ST7789_ACTUAL_COMMIT"
           
-          # Ensure the checked-out source matches the requested SHA
           test "$ST7789_ACTUAL_COMMIT" = "$ST7789MPY_LATEST_COMMIT"
-          echo "ST7789_ROOT_DIR=$ST7789_ROOT_DIR" >> "$GITHUB_ENV"
           
           ST7789_MICROPYTHON_CMAKE_FULL_PATH="$ST7789_ROOT_DIR/micropython.cmake"
           echo "ST7789_MICROPYTHON_CMAKE_FULL_PATH=$ST7789_MICROPYTHON_CMAKE_FULL_PATH" >> $GITHUB_ENV
