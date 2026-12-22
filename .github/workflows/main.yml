@@ -11,6 +11,7 @@ permissions:
 
 env:
   MICROPYTHON_REPO_SHORT: micropython/micropython
+  ST7789_REPO_SHORT: russhughes/st7789_mpy
   ST7789_REPO: https://github.com/russhughes/st7789_mpy.git
   IDF_VERSION: v5.5.2
   
@@ -27,6 +28,7 @@ jobs:
     outputs:
       MICROPYTHON_PREBUILT_LATEST_TAG: ${{ steps.release_latest_tag.outputs.MICROPYTHON_PREBUILT_LATEST_TAG }}
       MICROPYTHON_LATEST_RELEASE: ${{ steps.release_commit_id.outputs.MICROPYTHON_LATEST_RELEASE }}
+      MICROPYTHON_ST7789_LATEST_RELEASE: ${{ steps.release_commit_id.outputs.MICROPYTHON_ST7789_LATEST_RELEASE }}
     
     steps:
       - name: Get latest release tag of this repo
@@ -41,7 +43,7 @@ jobs:
           echo "MICROPYTHON_PREBUILT_LATEST_TAG=$MICROPYTHON_PREBUILT_LATEST_TAG" >> $GITHUB_OUTPUT
           echo "MICROPYTHON_PREBUILT_LATEST_TAG=$MICROPYTHON_PREBUILT_LATEST_TAG" >> $GITHUB_ENV
 
-      - name: Clone repo and check if there is a new and uncompiled yet version
+      - name: Clone MicroPython + ST7789MPY repos and check if there is a new and uncompiled yet version
         id: release_commit_id
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -49,12 +51,20 @@ jobs:
           cd /tmp/
 
           MICROPYTHON_LATEST_RELEASE=$(gh release list -R $MICROPYTHON_REPO_SHORT --json tagName -L 1 --jq '.[].tagName' --exclude-drafts --exclude-pre-releases)
-          echo "$MICROPYTHON_LATEST_RELEASE"
-          echo "MICROPYTHON_LATEST_RELEASE=$MICROPYTHON_LATEST_RELEASE" >> $GITHUB_ENV
-          echo "MICROPYTHON_LATEST_RELEASE=$MICROPYTHON_LATEST_RELEASE" >> $GITHUB_OUTPUT
+          echo "MICROPYTHON_LATEST_RELEASE: $MICROPYTHON_LATEST_RELEASE"
+          #echo "MICROPYTHON_LATEST_RELEASE=$MICROPYTHON_LATEST_RELEASE" >> $GITHUB_ENV
+          #echo "MICROPYTHON_LATEST_RELEASE=$MICROPYTHON_LATEST_RELEASE" >> $GITHUB_OUTPUT
 
+          ST7789MPY_LATEST_COMMIT=$(gh api repos/$ST7789_REPO_SHORT/commits/main --jq '.sha[:7]')
+          echo "ST7789MPY_LATEST_COMMIT: $ST7789MPY_LATEST_COMMIT"
+
+          MICROPYTHON_ST7789_LATEST_RELEASE="${MICROPYTHON_LATEST_RELEASE}-${ST7789MPY_LATEST_COMMIT}"
+          echo "MICROPYTHON_ST7789_LATEST_RELEASE: $MICROPYTHON_ST7789_LATEST_RELEASE"
+          echo "MICROPYTHON_ST7789_LATEST_RELEASE=$MICROPYTHON_ST7789_LATEST_RELEASE" >> $GITHUB_ENV
+          echo "MICROPYTHON_ST7789_LATEST_RELEASE=$MICROPYTHON_ST7789_LATEST_RELEASE" >> $GITHUB_OUTPUT
+          
           # case: no new commit => abort the workflow
-          if [[ $MICROPYTHON_PREBUILT_LATEST_TAG == $MICROPYTHON_LATEST_RELEASE ]]; then
+          if [[ $MICROPYTHON_PREBUILT_LATEST_TAG == $MICROPYTHON_ST7789_LATEST_RELEASE ]]; then
             echo "[!] No new version to compile"
             exit 100
           fi
@@ -137,6 +147,7 @@ jobs:
 
       MICROPYTHON_PREBUILT_LATEST_TAG: ${{ needs.checkout.outputs.MICROPYTHON_PREBUILT_LATEST_TAG }}
       MICROPYTHON_LATEST_RELEASE: ${{ needs.checkout.outputs.MICROPYTHON_LATEST_RELEASE }}
+      MICROPYTHON_ST7789_LATEST_RELEASE: ${{ needs.checkout.outputs.MICROPYTHON_ST7789_LATEST_RELEASE }}
       
     steps:
       - uses: actions/checkout@v7
@@ -168,7 +179,8 @@ jobs:
           git clone --depth=1 "$ST7789_REPO" "$ST7789_ROOT_DIR"
           
           cd "$ST7789_ROOT_DIR"
-          ST7789_VERSION=$(git rev-parse --short HEAD)
+          #ST7789_VERSION=$(git rev-parse --short HEAD)
+          ST7789_VERSION=$MICROPYTHON_ST7789_LATEST_RELEASE
           echo "ST7789_VERSION=$ST7789_VERSION" >> $GITHUB_ENV
 
           ST7789_MICROPYTHON_CMAKE_FULL_PATH="$ST7789_ROOT_DIR/micropython.cmake"
@@ -245,6 +257,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
        MICROPYTHON_LATEST_RELEASE: ${{ needs.checkout.outputs.MICROPYTHON_LATEST_RELEASE }}
+       MICROPYTHON_ST7789_LATEST_RELEASE: ${{ needs.checkout.outputs.MICROPYTHON_ST7789_LATEST_RELEASE }}
     
     steps:
      - name: Download Artifact
@@ -273,7 +286,7 @@ jobs:
        with:
          make_latest: true
          body_path: ${{ env.RELEASE_NOTES }}
-         name: version ${{ env.MICROPYTHON_LATEST_RELEASE }}
-         tag_name: ${{ env.MICROPYTHON_LATEST_RELEASE }}
+         name: version ${{ env.MICROPYTHON_ST7789_LATEST_RELEASE }}
+         tag_name: ${{ env.MICROPYTHON_ST7789_LATEST_RELEASE }}
          files: |
            /tmp/results/*.zip
