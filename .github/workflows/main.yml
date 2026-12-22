@@ -81,22 +81,57 @@ jobs:
       fail-fast: false
       matrix:
         include:
+        # ESP32_GENERIC + variants  
           - IDF_TARGET: esp32
             BOARD: ESP32_GENERIC
             BOARD_REL_PATH: ports/esp32
-          
+        
+          - IDF_TARGET: esp32
+            BOARD: ESP32_GENERIC
+            BOARD_VARIANT: D2WD
+            BOARD_REL_PATH: ports/esp32
+
+          - IDF_TARGET: esp32
+            BOARD: ESP32_GENERIC
+            BOARD_VARIANT: UNICORE
+            BOARD_REL_PATH: ports/esp32
+
+          - IDF_TARGET: esp32
+            BOARD: ESP32_GENERIC
+            BOARD_VARIANT: OTA
+            BOARD_REL_PATH: ports/esp32
+
+          - IDF_TARGET: esp32
+            BOARD: ESP32_GENERIC
+            BOARD_VARIANT: SPIRAM
+            BOARD_REL_PATH: ports/esp32
+
+          # C2
+          - IDF_TARGET: esp32c2
+            BOARD: ESP32_GENERIC_C2
+            BOARD_REL_PATH: ports/esp32
+
+          - IDF_TARGET: esp32c2
+            BOARD: ESP32_GENERIC_C2
+            BOARD_VARIANT: FLASH_2M
+            BOARD_REL_PATH: ports/esp32
+
+          # C3
           - IDF_TARGET: esp32c3
             BOARD: ESP32_GENERIC_C3
             BOARD_REL_PATH: ports/esp32
 
+          # C5
           - IDF_TARGET: esp32c5
             BOARD: ESP32_GENERIC_C5
             BOARD_REL_PATH: ports/esp32
-          
+
+          # C6
           - IDF_TARGET: esp32c6
             BOARD: ESP32_GENERIC_C6
             BOARD_REL_PATH: ports/esp32
 
+          # H2
           - IDF_TARGET: esp32h2
             BOARD: ESP32_GENERIC_H2
             BOARD_REL_PATH: ports/esp32
@@ -105,16 +140,17 @@ jobs:
           # - IDF_TARGET: esp32p4
           #   BOARD: ESP32_GENERIC_P4
           #   BOARD_REL_PATH: ports/esp32
-          
+
+          # S2
           - IDF_TARGET: esp32s2
             BOARD: ESP32_GENERIC_S2
             BOARD_REL_PATH: ports/esp32
           
+          # S3+ variants
           - IDF_TARGET: esp32s3
             BOARD: ESP32_GENERIC_S3
             BOARD_REL_PATH: ports/esp32
 
-          # ESP32-S3 variants
           - IDF_TARGET: esp32s3
             BOARD: ESP32_GENERIC_S3
             BOARD_VARIANT: SPIRAM_OCT
@@ -175,7 +211,7 @@ jobs:
             BOARD_REL_PATH: ports/esp32
 
           - IDF_TARGET: esp32s2
-            BOARD: UM_FEATHERS2_NEO
+            BOARD: UM_FEATHERS2NEO
             BOARD_REL_PATH: ports/esp32
 
           - IDF_TARGET: esp32s3
@@ -217,11 +253,11 @@ jobs:
             BOARD_REL_PATH: ports/esp32
 
           - IDF_TARGET: esp32s3
-            BOARD: UM_RGB_TOUCH_MINI
+            BOARD: UM_RGBTOUCH_MINI
             BOARD_REL_PATH: ports/esp32
 
           - IDF_TARGET: esp32s3
-            BOARD: UM_TINYWATCH_S3
+            BOARD: UM_TINYWATCHS3
             BOARD_REL_PATH: ports/esp32
 
 
