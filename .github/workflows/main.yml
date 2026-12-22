@@ -192,15 +192,7 @@ jobs:
           MICROPYTHON_BOARD_REL_PATH="$MICROPYTHON_REL_DIR/$BOARD_REL_PATH"
           echo "MICROPYTHON_BOARD_REL_PATH=$MICROPYTHON_BOARD_REL_PATH" >> $GITHUB_ENV
 
-          # ST7789_ROOT_DIR="$PWD/ST7789"
-          # echo "ST7789_ROOT_DIR=$ST7789_ROOT_DIR" >> $GITHUB_ENV
-          # git clone --depth=1 "$ST7789_REPO" "$ST7789_ROOT_DIR"
           
-          # cd "$ST7789_ROOT_DIR"
-          # #ST7789_VERSION=$(git rev-parse --short HEAD)
-          # ST7789_VERSION=$MICROPYTHON_ST7789_LATEST_RELEASE
-          # echo "ST7789_VERSION=$ST7789_VERSION" >> $GITHUB_ENV
-
           ST7789_ROOT_DIR="$PWD/ST7789"
           git clone --depth=1 --single-branch --branch master "$ST7789_REPO" "$ST7789_ROOT_DIR" 
           ST7789_ACTUAL_COMMIT=$(git -C "$ST7789_ROOT_DIR" rev-parse --short HEAD)
@@ -209,8 +201,6 @@ jobs:
           # Ensure the checked-out source matches the requested SHA
           test "$ST7789_ACTUAL_COMMIT" = "$ST7789MPY_LATEST_COMMIT"
           echo "ST7789_ROOT_DIR=$ST7789_ROOT_DIR" >> "$GITHUB_ENV"
-          
-          
           
           ST7789_MICROPYTHON_CMAKE_FULL_PATH="$ST7789_ROOT_DIR/micropython.cmake"
           echo "ST7789_MICROPYTHON_CMAKE_FULL_PATH=$ST7789_MICROPYTHON_CMAKE_FULL_PATH" >> $GITHUB_ENV
@@ -238,7 +228,7 @@ jobs:
           command: |
             make -j$(nproc) \
             BOARD="${{ env.BOARD }}" \
-            ${BOARD_VARIANT:+BOARD_VARIANT="${BOARD_VARIANT}"} \
+            BOARD_VARIANT="${{ env.BOARD_VARIANT }}" \
             USER_C_MODULES="/app/${{ github.repository }}/ST7789/micropython.cmake"
           
       - name: List build files
@@ -254,7 +244,7 @@ jobs:
         run: |
           BOARD_RELEASE="${BOARD}${BOARD_VARIANT:+-$BOARD_VARIANT}"
           
-          RELEASE_FNAME="micropython-$MICROPYTHON_LATEST_RELEASE-$BOARD_RELEASE-ST7789_build_$ST7789_VERSION.zip"
+          RELEASE_FNAME="micropython-$MICROPYTHON_LATEST_RELEASE-$BOARD_RELEASE-ST7789_build_$ST7789_ACTUAL_COMMIT.zip"
           RELEASE_FNAME_HASH="$RELEASE_FNAME.sha256.txt"
           RELEASE_FNAME_PATH="$MICROPYTHON_BOARD_FULL_PATH_DIR/$RELEASE_FNAME"
           RELEASE_FNAME_HASH_PATH="$MICROPYTHON_BOARD_FULL_PATH_DIR/$RELEASE_FNAME_HASH"
