@@ -219,7 +219,7 @@ jobs:
           esp_idf_version: ${{ env.IDF_VERSION }}
           target: ${{ env.IDF_TARGET }}
           path: ${{ env.MICROPYTHON_BOARD_REL_PATH }}
-          command: make -j$(nproc) BOARD=${{ env.BOARD }} BOARD_VARIANT=${{ env.BOARD_VARIANT }} USER_C_MODULES="/app/${{ github.repository }}/ST7789/micropython.cmake"
+          command: make -j$(nproc) BOARD="${{ env.BOARD }}" BOARD_VARIANT="${{ env.BOARD_VARIANT }}" USER_C_MODULES="/app/${{ github.repository }}/ST7789/micropython.cmake"
           
       - name: List build files
         run: |
@@ -244,11 +244,15 @@ jobs:
           echo "RELEASE_FNAME_HASH=$RELEASE_FNAME_HASH" >> $GITHUB_ENV
           echo "RELEASE_FNAME_PATH=$RELEASE_FNAME_PATH" >> $GITHUB_ENV
           echo "RELEASE_FNAME_HASH_PATH=$RELEASE_FNAME_HASH_PATH" >> $GITHUB_ENV
+
+          
           
           cd "$MICROPYTHON_BOARD_FULL_PATH_DIR"
-          zip -9 -r "$RELEASE_FNAME" build-$BOARD/firmware.*
+          BUILD_DIR="build-${BOARD}${BOARD_VARIANT:+-$BOARD_VARIANT}"
+          ls -alh "$BUILD_DIR"
+          zip -9 -r "$RELEASE_FNAME" "$BUILD_DIR"/firmware.*
+          
           sha256sum --tag "$(basename "$RELEASE_FNAME")" | tee "$RELEASE_FNAME_HASH"
-
         
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
