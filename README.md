@@ -4,7 +4,7 @@ MicroPython builds with the [@russhughes "st7789_mpy" fast C library](https://gi
 * Almost all [`esp32`](https://micropython.org/download/?port=esp32) targets and variants
 * ...More targets to come in close future.  
 
-[Builds](https://github.com/mycodedoesnotcompile2/micropython_prebuilt_with_st7789/blob/main/.github/workflows/main.yml) are automatically done when there is a new stable MicroPython release (checked daily) <ins>**or**</ins> a new commit for the st7789_mpy.   
+[Builds](https://github.com/mycodedoesnotcompile2/micropython_prebuilt_with_st7789/blob/main/.github/workflows/main.yml) are automatically done when there is a new stable MicroPython release <ins>**or**</ins> a new commit for the st7789_mpy (checked daily).   
 Releases are [here](https://github.com/mycodedoesnotcompile2/micropython_prebuilt_with_st7789/releases/latest).
 
 Copyright and license
