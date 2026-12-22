@@ -232,10 +232,9 @@ jobs:
                 
       - name: Pack the build
         run: |
-          BOARD="${BOARD}${BOARD_VARIANT:+-$BOARD_VARIANT}"
-          echo "BOARD=$BOARD" >> $GITHUB_ENV
+          BOARD_RELEASE="${BOARD}${BOARD_VARIANT:+-$BOARD_VARIANT}"
           
-          RELEASE_FNAME="micropython-$MICROPYTHON_LATEST_RELEASE-$BOARD-ST7789_build_$ST7789_VERSION.zip"
+          RELEASE_FNAME="micropython-$MICROPYTHON_LATEST_RELEASE-$BOARD_RELEASE-ST7789_build_$ST7789_VERSION.zip"
           RELEASE_FNAME_HASH="$RELEASE_FNAME.sha256.txt"
           RELEASE_FNAME_PATH="$MICROPYTHON_BOARD_FULL_PATH_DIR/$RELEASE_FNAME"
           RELEASE_FNAME_HASH_PATH="$MICROPYTHON_BOARD_FULL_PATH_DIR/$RELEASE_FNAME_HASH"
@@ -244,11 +243,11 @@ jobs:
           echo "RELEASE_FNAME_HASH=$RELEASE_FNAME_HASH" >> $GITHUB_ENV
           echo "RELEASE_FNAME_PATH=$RELEASE_FNAME_PATH" >> $GITHUB_ENV
           echo "RELEASE_FNAME_HASH_PATH=$RELEASE_FNAME_HASH_PATH" >> $GITHUB_ENV
-
           
           
           cd "$MICROPYTHON_BOARD_FULL_PATH_DIR"
-          BUILD_DIR="build-${BOARD}${BOARD_VARIANT:+-$BOARD_VARIANT}"
+          #BUILD_DIR="build-${BOARD}${BOARD_VARIANT:+-$BOARD_VARIANT}"
+          BUILD_DIR="build-$BOARD_RELEASE"
           ls -alh "$BUILD_DIR"
           zip -9 -r "$RELEASE_FNAME" "$BUILD_DIR"/firmware.*
           
@@ -257,7 +256,7 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: binary-${{ env.BOARD }}
+          name: binary-${{ env.BOARD }}${{ env.BOARD_VARIANT && format('-{0}', env.BOARD_VARIANT) || '' }}
           path: |
             ${{ env.RELEASE_FNAME_PATH }}
             ${{ env.RELEASE_FNAME_HASH_PATH }}
