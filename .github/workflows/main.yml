@@ -165,7 +165,7 @@ jobs:
             BOARD: LILYGO_T3_S3
             BOARD_REL_PATH: ports/esp32
 
-          - IDF_TARGET: esp32s3
+          - IDF_TARGET: esp32
             BOARD: LILYGO_TTGO_LORA32
             BOARD_REL_PATH: ports/esp32
     
