@@ -119,11 +119,6 @@ jobs:
             BOARD: ESP32_GENERIC_S3
             BOARD_VARIANT: SPIRAM_OCT
             BOARD_REL_PATH: ports/esp32
-
-          - IDF_TARGET: esp32s3
-            BOARD: ESP32_GENERIC_S3
-            BOARD_VARIANT: FLASH_4M
-            BOARD_REL_PATH: ports/esp32
                     
           # SEED XIAO #
           - IDF_TARGET: esp32c3
@@ -168,7 +163,67 @@ jobs:
           - IDF_TARGET: esp32
             BOARD: LILYGO_TTGO_LORA32
             BOARD_REL_PATH: ports/esp32
-    
+
+          # Waveshare #
+          - IDF_TARGET: esp32s3
+            BOARD: WAVESHARE_ESP32_S3_PICO
+            BOARD_REL_PATH: ports/esp32
+
+          # Unexpected Maker - Feather
+          - IDF_TARGET: esp32s2
+            BOARD: UM_FEATHERS2
+            BOARD_REL_PATH: ports/esp32
+
+          - IDF_TARGET: esp32s2
+            BOARD: UM_FEATHERS2_NEO
+            BOARD_REL_PATH: ports/esp32
+
+          - IDF_TARGET: esp32s3
+            BOARD: UM_FEATHERS3
+            BOARD_REL_PATH: ports/esp32
+
+          - IDF_TARGET: esp32s3
+            BOARD: UM_FEATHERS3NEO
+            BOARD_REL_PATH: ports/esp32
+
+          # Unexpected Maker - Tiny
+          - IDF_TARGET: esp32
+            BOARD: UM_TINYPICO
+            BOARD_REL_PATH: ports/esp32
+
+          - IDF_TARGET: esp32s2
+            BOARD: UM_TINYS2
+            BOARD_REL_PATH: ports/esp32
+
+          - IDF_TARGET: esp32s3
+            BOARD: UM_TINYS3
+            BOARD_REL_PATH: ports/esp32
+
+          - IDF_TARGET: esp32c6
+            BOARD: UM_TINYC6
+            BOARD_REL_PATH: ports/esp32
+
+          # Unexpected Maker - Other
+          - IDF_TARGET: esp32s3
+            BOARD: UM_NANOS3
+            BOARD_REL_PATH: ports/esp32
+
+          - IDF_TARGET: esp32s3
+            BOARD: UM_OMGS3
+            BOARD_REL_PATH: ports/esp32
+
+          - IDF_TARGET: esp32s3
+            BOARD: UM_PROS3
+            BOARD_REL_PATH: ports/esp32
+
+          - IDF_TARGET: esp32s3
+            BOARD: UM_RGB_TOUCH_MINI
+            BOARD_REL_PATH: ports/esp32
+
+          - IDF_TARGET: esp32s3
+            BOARD: UM_TINYWATCH_S3
+            BOARD_REL_PATH: ports/esp32
+
 
     env:
       IDF_TARGET: ${{ matrix.IDF_TARGET }}
