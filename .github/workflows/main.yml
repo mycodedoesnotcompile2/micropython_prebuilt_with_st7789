@@ -85,11 +85,6 @@ jobs:
           - IDF_TARGET: esp32
             BOARD: ESP32_GENERIC
             BOARD_REL_PATH: ports/esp32
-        
-          - IDF_TARGET: esp32
-            BOARD: ESP32_GENERIC
-            BOARD_VARIANT: D2WD
-            BOARD_REL_PATH: ports/esp32
 
           - IDF_TARGET: esp32
             BOARD: ESP32_GENERIC
