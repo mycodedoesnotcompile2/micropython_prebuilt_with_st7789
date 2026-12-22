@@ -109,7 +109,13 @@ jobs:
           - IDF_TARGET: esp32s3
             BOARD: ESP32_GENERIC_S3
             BOARD_REL_PATH: ports/esp32
-          
+
+          # ESP32-S3 with Octal SPIRAM
+          - IDF_TARGET: esp32s3
+            BOARD: ESP32_GENERIC_S3
+            BOARD_VARIANT: SPIRAM_OCT
+            BOARD_REL_PATH: ports/esp32
+                    
           # SEED XIAO #
           - IDF_TARGET: esp32c3
             BOARD: SEEED_XIAO_ESP32C3
@@ -149,6 +155,7 @@ jobs:
     env:
       IDF_TARGET: ${{ matrix.IDF_TARGET }}
       BOARD: ${{ matrix.BOARD }}
+      BOARD_VARIANT: ${{ matrix.BOARD_VARIANT }}
       BOARD_REL_PATH: ${{ matrix.BOARD_REL_PATH }}
 
       MICROPYTHON_PREBUILT_LATEST_TAG: ${{ needs.checkout.outputs.MICROPYTHON_PREBUILT_LATEST_TAG }}
@@ -205,15 +212,6 @@ jobs:
           cd /tmp/
           $APT update
           $APT install zip unzip
-      
-      # - name: Build mpy-cross
-      #   uses: espressif/esp-idf-ci-action@v1
-      #   with:
-      #     esp_idf_version: ${{ env.IDF_VERSION }}
-      #     target: ${{ env.IDF_TARGET }}
-      #     path: ${{ env.MICROPYTHON_REL_DIR }}/mpy-cross
-      #     command: make -j$(nproc)
-          
 
       - name: Build MicroPython firmware
         uses: espressif/esp-idf-ci-action@v1
@@ -221,7 +219,7 @@ jobs:
           esp_idf_version: ${{ env.IDF_VERSION }}
           target: ${{ env.IDF_TARGET }}
           path: ${{ env.MICROPYTHON_BOARD_REL_PATH }}
-          command: make -j$(nproc) BOARD=${{ env.BOARD }} USER_C_MODULES="/app/${{ github.repository }}/ST7789/micropython.cmake"
+          command: make -j$(nproc) BOARD=${{ env.BOARD }} BOARD_VARIANT=${{ env.BOARD_VARIANT }} USER_C_MODULES="/app/${{ github.repository }}/ST7789/micropython.cmake"
           
       - name: List build files
         run: |
@@ -234,6 +232,9 @@ jobs:
                 
       - name: Pack the build
         run: |
+          BOARD="${BOARD}${BOARD_VARIANT:+-$BOARD_VARIANT}"
+          echo "BOARD=$BOARD" >> $GITHUB_ENV
+          
           RELEASE_FNAME="micropython-$MICROPYTHON_LATEST_RELEASE-$BOARD-ST7789_build_$ST7789_VERSION.zip"
           RELEASE_FNAME_HASH="$RELEASE_FNAME.sha256.txt"
           RELEASE_FNAME_PATH="$MICROPYTHON_BOARD_FULL_PATH_DIR/$RELEASE_FNAME"
