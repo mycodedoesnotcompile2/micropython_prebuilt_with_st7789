@@ -140,6 +140,12 @@ jobs:
             BOARD: LOLIN_S2_PICO
             BOARD_REL_PATH: ports/esp32
 
+          # Arduino #
+          - IDF_TARGET: esp32s3
+            BOARD: ARDUINO_NANO_ESP32
+            BOARD_REL_PATH: ports/esp32
+          
+
     env:
       IDF_TARGET: ${{ matrix.IDF_TARGET }}
       BOARD: ${{ matrix.BOARD }}
@@ -200,16 +206,16 @@ jobs:
           $APT update
           $APT install zip unzip
       
-      - name: Build mpy-cross
-        uses: espressif/esp-idf-ci-action@v1
-        with:
-          esp_idf_version: ${{ env.IDF_VERSION }}
-          target: ${{ env.IDF_TARGET }}
-          path: ${{ env.MICROPYTHON_REL_DIR }}/mpy-cross
-          command: make -j$(nproc)
+      # - name: Build mpy-cross
+      #   uses: espressif/esp-idf-ci-action@v1
+      #   with:
+      #     esp_idf_version: ${{ env.IDF_VERSION }}
+      #     target: ${{ env.IDF_TARGET }}
+      #     path: ${{ env.MICROPYTHON_REL_DIR }}/mpy-cross
+      #     command: make -j$(nproc)
           
 
-      - name: Build MicroPython Firmware
+      - name: Build MicroPython firmware
         uses: espressif/esp-idf-ci-action@v1
         with:
           esp_idf_version: ${{ env.IDF_VERSION }}
