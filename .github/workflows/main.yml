@@ -146,7 +146,7 @@ jobs:
             BOARD: ESP32_GENERIC_S2
             BOARD_REL_PATH: ports/esp32
           
-          # S3+ variants
+          # S3 + variants
           - IDF_TARGET: esp32s3
             BOARD: ESP32_GENERIC_S3
             BOARD_REL_PATH: ports/esp32
@@ -260,6 +260,14 @@ jobs:
             BOARD: UM_TINYWATCHS3
             BOARD_REL_PATH: ports/esp32
 
+          # SparkFun
+          - IDF_TARGET: esp32
+            BOARD: SPARKFUN_IOT_REDBOARD_ESP32
+            BOARD_REL_PATH: ports/esp32
+
+          - IDF_TARGET: esp32c5
+            BOARD: SPARKFUN_THINGPLUS_ESP32C5
+            BOARD_REL_PATH: ports/esp32
 
     env:
       IDF_TARGET: ${{ matrix.IDF_TARGET }}
