@@ -64,13 +64,12 @@ jobs:
           echo "MICROPYTHON_ST7789_LATEST_RELEASE: $MICROPYTHON_ST7789_LATEST_RELEASE"
           echo "MICROPYTHON_ST7789_LATEST_RELEASE=$MICROPYTHON_ST7789_LATEST_RELEASE" >> $GITHUB_ENV
           echo "MICROPYTHON_ST7789_LATEST_RELEASE=$MICROPYTHON_ST7789_LATEST_RELEASE" >> $GITHUB_OUTPUT
-          
-        
-          # # case: no new commit => abort the workflow
-          # if [[ $MICROPYTHON_PREBUILT_LATEST_TAG == $MICROPYTHON_ST7789_LATEST_RELEASE ]]; then
-          #   echo "[!] No new version to compile"
-          #   exit 100
-          # fi
+                  
+          # case: no new commit => abort the workflow
+          if [[ $MICROPYTHON_PREBUILT_LATEST_TAG == $MICROPYTHON_ST7789_LATEST_RELEASE ]]; then
+            echo "[!] No new version to compile"
+            exit 100
+          fi
   
   build:
     needs: checkout
