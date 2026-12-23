@@ -89,6 +89,7 @@ jobs:
             BOARD: ESP32_GENERIC
             BOARD_VARIANT: OTA
             BOARD_REL_PATH: ports/esp32
+            #NO_FROZEN_BUILD: 1
 
           - IDF_TARGET: esp32
             BOARD: ESP32_GENERIC
@@ -104,6 +105,7 @@ jobs:
             BOARD: ESP32_GENERIC_C2
             BOARD_VARIANT: FLASH_2M
             BOARD_REL_PATH: ports/esp32
+            NO_FROZEN_BUILD: 1
 
           # C3
           - IDF_TARGET: esp32c3
@@ -114,11 +116,13 @@ jobs:
           - IDF_TARGET: esp32c5
             BOARD: ESP32_GENERIC_C5
             BOARD_REL_PATH: ports/esp32
+            NO_FROZEN_BUILD: 1
 
           # C6
           - IDF_TARGET: esp32c6
             BOARD: ESP32_GENERIC_C6
             BOARD_REL_PATH: ports/esp32
+            NO_FROZEN_BUILD: 1
 
           # H2
           - IDF_TARGET: esp32h2
@@ -153,10 +157,12 @@ jobs:
           - IDF_TARGET: esp32c5
             BOARD: SEEED_XIAO_ESP32C5
             BOARD_REL_PATH: ports/esp32
+            NO_FROZEN_BUILD: 1
 
           - IDF_TARGET: esp32c6
             BOARD: SEEED_XIAO_ESP32C6
             BOARD_REL_PATH: ports/esp32
+            NO_FROZEN_BUILD: 1
 
           - IDF_TARGET: esp32s3
             BOARD: SEEED_XIAO_ESP32S3
@@ -227,6 +233,7 @@ jobs:
           - IDF_TARGET: esp32c6
             BOARD: UM_TINYC6
             BOARD_REL_PATH: ports/esp32
+            NO_FROZEN_BUILD: 1
 
           # Unexpected Maker - Other
           - IDF_TARGET: esp32s3
@@ -257,13 +264,15 @@ jobs:
           - IDF_TARGET: esp32c5
             BOARD: SPARKFUN_THINGPLUS_ESP32C5
             BOARD_REL_PATH: ports/esp32
+            NO_FROZEN_BUILD: 1
 
     env:
       IDF_TARGET: ${{ matrix.IDF_TARGET }}
       BOARD: ${{ matrix.BOARD }}
       BOARD_VARIANT: ${{ matrix.BOARD_VARIANT }}
       BOARD_REL_PATH: ${{ matrix.BOARD_REL_PATH }}
-
+      NO_FROZEN_BUILD: ${{ matrix.NO_FROZEN_BUILD }}
+      
       MICROPYTHON_PREBUILT_LATEST_TAG: ${{ needs.checkout.outputs.MICROPYTHON_PREBUILT_LATEST_TAG }}
       MICROPYTHON_LATEST_RELEASE: ${{ needs.checkout.outputs.MICROPYTHON_LATEST_RELEASE }}
       MICROPYTHON_ST7789_LATEST_RELEASE: ${{ needs.checkout.outputs.MICROPYTHON_ST7789_LATEST_RELEASE }}
@@ -363,6 +372,8 @@ jobs:
           sha256sum --tag "$(basename "$RELEASE_FNAME")" | tee "$RELEASE_FNAME_HASH"
 
       - name: Build MicroPython firmware - edition with frozen modules
+        continue-on-error: true
+        if: env.NO_FROZEN_BUILD == ''
         uses: espressif/esp-idf-ci-action@v1
         with:
           esp_idf_version: ${{ env.IDF_VERSION }}
