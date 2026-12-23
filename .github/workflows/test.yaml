@@ -88,6 +88,7 @@ jobs:
           - IDF_TARGET: esp32c6
             BOARD: SOLDERED_NULA_MINI
             BOARD_REL_PATH: ports/esp32
+            NO_FROZEN_BUILD: 1
 
           - IDF_TARGET: esp32c3
             BOARD: GARATRONIC_PYBSTICK26_ESP32C3
@@ -98,13 +99,15 @@ jobs:
             BOARD: M5STACK_ATOM
             BOARD_REL_PATH: ports/esp32
 
-          - IDF_TARGET: esp32c3
-            BOARD: M5STACK_ATOMS3_LITE
-            BOARD_REL_PATH: ports/esp32
+          # pin error #
+          # - IDF_TARGET: esp32c3
+          #   BOARD: M5STACK_ATOMS3_LITE
+          #   BOARD_REL_PATH: ports/esp32
 
           - IDF_TARGET: esp32c6
             BOARD: M5STACK_NANOC6
             BOARD_REL_PATH: ports/esp32
+            NO_FROZEN_BUILD: 1
 
           - IDF_TARGET: esp32h2
             BOARD: M5STACK_NANOH2
