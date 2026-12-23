@@ -349,7 +349,7 @@ jobs:
           ls -alh build-*
           file build-*/firmware*
                 
-      - name: Pack the build
+      - name: Pack the standard firmware
         run: |
           BOARD_RELEASE="${BOARD}${BOARD_VARIANT:+-$BOARD_VARIANT}"
           
