@@ -2,6 +2,11 @@ name: Test
 
 on:
   workflow_dispatch:
+  # schedule:
+  #  - cron: '37 1 * * *'
+
+# permissions:
+#   contents: write
 
 env:
   MICROPYTHON_REPO_SHORT: micropython/micropython
@@ -60,13 +65,12 @@ jobs:
           echo "MICROPYTHON_ST7789_LATEST_RELEASE=$MICROPYTHON_ST7789_LATEST_RELEASE" >> $GITHUB_ENV
           echo "MICROPYTHON_ST7789_LATEST_RELEASE=$MICROPYTHON_ST7789_LATEST_RELEASE" >> $GITHUB_OUTPUT
           
-          
+        
           # # case: no new commit => abort the workflow
           # if [[ $MICROPYTHON_PREBUILT_LATEST_TAG == $MICROPYTHON_ST7789_LATEST_RELEASE ]]; then
           #   echo "[!] No new version to compile"
           #   exit 100
           # fi
-
   
   build:
     needs: checkout
@@ -75,196 +79,55 @@ jobs:
       fail-fast: false
       matrix:
         include:
-        # ESP32_GENERIC + variants  
-          - IDF_TARGET: esp32
-            BOARD: ESP32_GENERIC
-            BOARD_REL_PATH: ports/esp32
-
-          - IDF_TARGET: esp32
-            BOARD: ESP32_GENERIC
-            BOARD_VARIANT: UNICORE
-            BOARD_REL_PATH: ports/esp32
-
-          - IDF_TARGET: esp32
-            BOARD: ESP32_GENERIC
-            BOARD_VARIANT: OTA
-            BOARD_REL_PATH: ports/esp32
-            NO_FROZEN_BUILD: 1
-
-          - IDF_TARGET: esp32
-            BOARD: ESP32_GENERIC
-            BOARD_VARIANT: SPIRAM
-            BOARD_REL_PATH: ports/esp32
-
-          # C2
-          - IDF_TARGET: esp32c2
-            BOARD: ESP32_GENERIC_C2
-            BOARD_REL_PATH: ports/esp32
-
-          - IDF_TARGET: esp32c2
-            BOARD: ESP32_GENERIC_C2
-            BOARD_VARIANT: FLASH_2M
-            BOARD_REL_PATH: ports/esp32
-            NO_FROZEN_BUILD: 1
-
-          # C3
-          - IDF_TARGET: esp32c3
-            BOARD: ESP32_GENERIC_C3
-            BOARD_REL_PATH: ports/esp32
-
-          # C5
-          - IDF_TARGET: esp32c5
-            BOARD: ESP32_GENERIC_C5
-            BOARD_REL_PATH: ports/esp32
-            NO_FROZEN_BUILD: 1
-
-          # C6
-          - IDF_TARGET: esp32c6
-            BOARD: ESP32_GENERIC_C6
-            BOARD_REL_PATH: ports/esp32
-            NO_FROZEN_BUILD: 1
-
-          # H2
-          - IDF_TARGET: esp32h2
-            BOARD: ESP32_GENERIC_H2
-            BOARD_REL_PATH: ports/esp32
-
-          # unknown kconfig symbol 'XTAL_FREQ_AUTO' assigned to 'y' in micropython-1.29.0/ports/esp32/build-ESP32_GENERIC_P4/sdkconfig.combined
-          # - IDF_TARGET: esp32p4
-          #   BOARD: ESP32_GENERIC_P4
+          # - IDF_TARGET: esp32
+          #   BOARD: ESP32_GENERIC
+          #   BOARD_VARIANT: OTA
           #   BOARD_REL_PATH: ports/esp32
-
-          # S2
-          - IDF_TARGET: esp32s2
-            BOARD: ESP32_GENERIC_S2
-            BOARD_REL_PATH: ports/esp32
-          
-          # S3 + variants
-          - IDF_TARGET: esp32s3
-            BOARD: ESP32_GENERIC_S3
-            BOARD_REL_PATH: ports/esp32
-
-          - IDF_TARGET: esp32s3
-            BOARD: ESP32_GENERIC_S3
-            BOARD_VARIANT: SPIRAM_OCT
-            BOARD_REL_PATH: ports/esp32
-                    
-          # SEED XIAO #
-          - IDF_TARGET: esp32c3
-            BOARD: SEEED_XIAO_ESP32C3
-            BOARD_REL_PATH: ports/esp32
-            
-          - IDF_TARGET: esp32c5
-            BOARD: SEEED_XIAO_ESP32C5
-            BOARD_REL_PATH: ports/esp32
-            NO_FROZEN_BUILD: 1
+          #   NO_FROZEN_BUILD: 1
 
           - IDF_TARGET: esp32c6
-            BOARD: SEEED_XIAO_ESP32C6
-            BOARD_REL_PATH: ports/esp32
-            NO_FROZEN_BUILD: 1
-
-          - IDF_TARGET: esp32s3
-            BOARD: SEEED_XIAO_ESP32S3
+            BOARD: SOLDERED_NULA_MINI
             BOARD_REL_PATH: ports/esp32
 
-          # WEMOS #
           - IDF_TARGET: esp32c3
-            BOARD: LOLIN_C3_MINI
-            BOARD_REL_PATH: ports/esp32
-          
-          - IDF_TARGET: esp32s2
-            BOARD: LOLIN_S2_MINI
-            BOARD_REL_PATH: ports/esp32
-          
-          - IDF_TARGET: esp32s2
-            BOARD: LOLIN_S2_PICO
+            BOARD: GARATRONIC_PYBSTICK26_ESP32C3
             BOARD_REL_PATH: ports/esp32
 
-          # Arduino #
-          - IDF_TARGET: esp32s3
-            BOARD: ARDUINO_NANO_ESP32
-            BOARD_REL_PATH: ports/esp32
-
-          # Lilygo #
-          - IDF_TARGET: esp32s3
-            BOARD: LILYGO_T3_S3
-            BOARD_REL_PATH: ports/esp32
-
+          # M5Stack #
           - IDF_TARGET: esp32
-            BOARD: LILYGO_TTGO_LORA32
+            BOARD: M5STACK_ATOM
             BOARD_REL_PATH: ports/esp32
 
-          # Waveshare #
-          - IDF_TARGET: esp32s3
-            BOARD: WAVESHARE_ESP32_S3_PICO
-            BOARD_REL_PATH: ports/esp32
-
-          # Unexpected Maker - Feather
-          - IDF_TARGET: esp32s2
-            BOARD: UM_FEATHERS2
-            BOARD_REL_PATH: ports/esp32
-
-          - IDF_TARGET: esp32s2
-            BOARD: UM_FEATHERS2NEO
-            BOARD_REL_PATH: ports/esp32
-
-          - IDF_TARGET: esp32s3
-            BOARD: UM_FEATHERS3
-            BOARD_REL_PATH: ports/esp32
-
-          - IDF_TARGET: esp32s3
-            BOARD: UM_FEATHERS3NEO
-            BOARD_REL_PATH: ports/esp32
-
-          # Unexpected Maker - Tiny
-          - IDF_TARGET: esp32
-            BOARD: UM_TINYPICO
-            BOARD_REL_PATH: ports/esp32
-
-          - IDF_TARGET: esp32s2
-            BOARD: UM_TINYS2
-            BOARD_REL_PATH: ports/esp32
-
-          - IDF_TARGET: esp32s3
-            BOARD: UM_TINYS3
+          - IDF_TARGET: esp32c3
+            BOARD: M5STACK_ATOMS3_LITE
             BOARD_REL_PATH: ports/esp32
 
           - IDF_TARGET: esp32c6
-            BOARD: UM_TINYC6
-            BOARD_REL_PATH: ports/esp32
-            NO_FROZEN_BUILD: 1
-
-          # Unexpected Maker - Other
-          - IDF_TARGET: esp32s3
-            BOARD: UM_NANOS3
+            BOARD: M5STACK_NANOC6
             BOARD_REL_PATH: ports/esp32
 
-          - IDF_TARGET: esp32s3
-            BOARD: UM_OMGS3
+          - IDF_TARGET: esp32h2
+            BOARD: M5STACK_NANOH2
             BOARD_REL_PATH: ports/esp32
 
-          - IDF_TARGET: esp32s3
-            BOARD: UM_PROS3
-            BOARD_REL_PATH: ports/esp32
-
-          - IDF_TARGET: esp32s3
-            BOARD: UM_RGBTOUCH_MINI
-            BOARD_REL_PATH: ports/esp32
-
-          - IDF_TARGET: esp32s3
-            BOARD: UM_TINYWATCHS3
-            BOARD_REL_PATH: ports/esp32
-
-          # SparkFun
+           # Olimex #
           - IDF_TARGET: esp32
-            BOARD: SPARKFUN_IOT_REDBOARD_ESP32
+            BOARD: OLIMEX_ESP32_EVB
+            BOARD_REL_PATH: ports/esp32
+          
+          - IDF_TARGET: esp32
+            BOARD: OLIMEX_ESP32_POE
             BOARD_REL_PATH: ports/esp32
 
-          - IDF_TARGET: esp32c5
-            BOARD: SPARKFUN_THINGPLUS_ESP32C5
+            # Silicognition #
+          - IDF_TARGET: esp32
+            BOARD: SIL_MANT1S
             BOARD_REL_PATH: ports/esp32
-            NO_FROZEN_BUILD: 1
+          
+          - IDF_TARGET: esp32
+            BOARD: SIL_WESP32
+            BOARD_REL_PATH: ports/esp32
+
 
     env:
       IDF_TARGET: ${{ matrix.IDF_TARGET }}
@@ -349,7 +212,7 @@ jobs:
           ls -alh build-*
           file build-*/firmware*
                 
-      - name: Pack the standard firmware
+      - name: Pack the standard firmware - without frozen modules
         run: |
           BOARD_RELEASE="${BOARD}${BOARD_VARIANT:+-$BOARD_VARIANT}"
           
@@ -391,8 +254,7 @@ jobs:
             FROZEN_MANIFEST="/app/${{ github.repository }}/ST7789/manifest.py"
 
 
-      - name: Pack frozen firmware
-        continue-on-error: true
+      - name: Pack the frozen firmware
         if: env.NO_FROZEN_BUILD == ''
         run: |
           BOARD_RELEASE="${BOARD}${BOARD_VARIANT:+-$BOARD_VARIANT}"
