@@ -392,6 +392,8 @@ jobs:
 
 
       - name: Pack frozen firmware
+        continue-on-error: true
+        if: env.NO_FROZEN_BUILD == ''
         run: |
           BOARD_RELEASE="${BOARD}${BOARD_VARIANT:+-$BOARD_VARIANT}"
 
