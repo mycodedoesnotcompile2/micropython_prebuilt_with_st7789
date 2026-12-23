@@ -5,7 +5,6 @@ on:
   schedule:
    - cron: '37 1 * * *'
 
-
 permissions:
   contents: write
 
@@ -66,13 +65,12 @@ jobs:
           echo "MICROPYTHON_ST7789_LATEST_RELEASE=$MICROPYTHON_ST7789_LATEST_RELEASE" >> $GITHUB_ENV
           echo "MICROPYTHON_ST7789_LATEST_RELEASE=$MICROPYTHON_ST7789_LATEST_RELEASE" >> $GITHUB_OUTPUT
           
-          
-          # case: no new commit => abort the workflow
-          if [[ $MICROPYTHON_PREBUILT_LATEST_TAG == $MICROPYTHON_ST7789_LATEST_RELEASE ]]; then
-            echo "[!] No new version to compile"
-            exit 100
-          fi
-
+        
+          # # case: no new commit => abort the workflow
+          # if [[ $MICROPYTHON_PREBUILT_LATEST_TAG == $MICROPYTHON_ST7789_LATEST_RELEASE ]]; then
+          #   echo "[!] No new version to compile"
+          #   exit 100
+          # fi
   
   build:
     needs: checkout
@@ -95,6 +93,7 @@ jobs:
             BOARD: ESP32_GENERIC
             BOARD_VARIANT: OTA
             BOARD_REL_PATH: ports/esp32
+            NO_FROZEN_BUILD: 1
 
           - IDF_TARGET: esp32
             BOARD: ESP32_GENERIC
@@ -110,6 +109,7 @@ jobs:
             BOARD: ESP32_GENERIC_C2
             BOARD_VARIANT: FLASH_2M
             BOARD_REL_PATH: ports/esp32
+            NO_FROZEN_BUILD: 1
 
           # C3
           - IDF_TARGET: esp32c3
@@ -120,11 +120,13 @@ jobs:
           - IDF_TARGET: esp32c5
             BOARD: ESP32_GENERIC_C5
             BOARD_REL_PATH: ports/esp32
+            NO_FROZEN_BUILD: 1
 
           # C6
           - IDF_TARGET: esp32c6
             BOARD: ESP32_GENERIC_C6
             BOARD_REL_PATH: ports/esp32
+            NO_FROZEN_BUILD: 1
 
           # H2
           - IDF_TARGET: esp32h2
@@ -159,10 +161,12 @@ jobs:
           - IDF_TARGET: esp32c5
             BOARD: SEEED_XIAO_ESP32C5
             BOARD_REL_PATH: ports/esp32
+            NO_FROZEN_BUILD: 1
 
           - IDF_TARGET: esp32c6
             BOARD: SEEED_XIAO_ESP32C6
             BOARD_REL_PATH: ports/esp32
+            NO_FROZEN_BUILD: 1
 
           - IDF_TARGET: esp32s3
             BOARD: SEEED_XIAO_ESP32S3
@@ -233,6 +237,7 @@ jobs:
           - IDF_TARGET: esp32c6
             BOARD: UM_TINYC6
             BOARD_REL_PATH: ports/esp32
+            NO_FROZEN_BUILD: 1
 
           # Unexpected Maker - Other
           - IDF_TARGET: esp32s3
@@ -263,13 +268,15 @@ jobs:
           - IDF_TARGET: esp32c5
             BOARD: SPARKFUN_THINGPLUS_ESP32C5
             BOARD_REL_PATH: ports/esp32
+            NO_FROZEN_BUILD: 1
 
     env:
       IDF_TARGET: ${{ matrix.IDF_TARGET }}
       BOARD: ${{ matrix.BOARD }}
       BOARD_VARIANT: ${{ matrix.BOARD_VARIANT }}
       BOARD_REL_PATH: ${{ matrix.BOARD_REL_PATH }}
-
+      NO_FROZEN_BUILD: ${{ matrix.NO_FROZEN_BUILD }}
+      
       MICROPYTHON_PREBUILT_LATEST_TAG: ${{ needs.checkout.outputs.MICROPYTHON_PREBUILT_LATEST_TAG }}
       MICROPYTHON_LATEST_RELEASE: ${{ needs.checkout.outputs.MICROPYTHON_LATEST_RELEASE }}
       MICROPYTHON_ST7789_LATEST_RELEASE: ${{ needs.checkout.outputs.MICROPYTHON_ST7789_LATEST_RELEASE }}
@@ -325,7 +332,7 @@ jobs:
           $APT update
           $APT install zip unzip
 
-      - name: Build MicroPython firmware
+      - name: Build MicroPython firmware - edition without frozen modules
         uses: espressif/esp-idf-ci-action@v1
         with:
           esp_idf_version: ${{ env.IDF_VERSION }}
@@ -346,7 +353,7 @@ jobs:
           ls -alh build-*
           file build-*/firmware*
                 
-      - name: Pack the build
+      - name: Pack the standard firmware
         run: |
           BOARD_RELEASE="${BOARD}${BOARD_VARIANT:+-$BOARD_VARIANT}"
           
@@ -362,13 +369,54 @@ jobs:
           
           
           cd "$MICROPYTHON_BOARD_FULL_PATH_DIR"
-          #BUILD_DIR="build-${BOARD}${BOARD_VARIANT:+-$BOARD_VARIANT}"
           BUILD_DIR="build-$BOARD_RELEASE"
           ls -alh "$BUILD_DIR"
           zip -9 -r "$RELEASE_FNAME" "$BUILD_DIR"/firmware.*
           
           sha256sum --tag "$(basename "$RELEASE_FNAME")" | tee "$RELEASE_FNAME_HASH"
-        
+
+      - name: Build MicroPython firmware - edition with frozen modules
+        continue-on-error: true
+        if: env.NO_FROZEN_BUILD == ''
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: ${{ env.IDF_VERSION }}
+          target: ${{ env.IDF_TARGET }}
+          path: ${{ env.MICROPYTHON_BOARD_REL_PATH }}
+          command: |
+            make -j$(nproc) clean \
+            BOARD="${{ env.BOARD }}" \
+            BOARD_VARIANT="${{ env.BOARD_VARIANT }}"
+      
+            make -j$(nproc) \
+            BOARD="${{ env.BOARD }}" \
+            BOARD_VARIANT="${{ env.BOARD_VARIANT }}" \
+            USER_C_MODULES="/app/${{ github.repository }}/ST7789/micropython.cmake" \
+            FROZEN_MANIFEST="/app/${{ github.repository }}/ST7789/manifest.py"
+
+
+      - name: Pack frozen firmware
+        if: env.NO_FROZEN_BUILD == ''
+        run: |
+          BOARD_RELEASE="${BOARD}${BOARD_VARIANT:+-$BOARD_VARIANT}"
+
+          RELEASE_FROZEN_FNAME="micropython-$MICROPYTHON_LATEST_RELEASE-$BOARD_RELEASE-ST7789_FROZEN_build_$ST7789MPY_LATEST_COMMIT.zip"
+          RELEASE_FROZEN_FNAME_HASH="$RELEASE_FROZEN_FNAME.sha256.txt"
+          RELEASE_FROZEN_FNAME_PATH="$MICROPYTHON_BOARD_FULL_PATH_DIR/$RELEASE_FROZEN_FNAME"
+          RELEASE_FROZEN_FNAME_HASH_PATH="$MICROPYTHON_BOARD_FULL_PATH_DIR/$RELEASE_FROZEN_FNAME_HASH"
+          
+          echo "RELEASE_FROZEN_FNAME=$RELEASE_FROZEN_FNAME" >> $GITHUB_ENV
+          echo "RELEASE_FROZEN_FNAME_HASH=$RELEASE_FROZEN_FNAME_HASH" >> $GITHUB_ENV
+          echo "RELEASE_FROZEN_FNAME_PATH=$RELEASE_FROZEN_FNAME_PATH" >> $GITHUB_ENV
+          echo "RELEASE_FROZEN_FNAME_HASH_PATH=$RELEASE_FROZEN_FNAME_HASH_PATH" >> $GITHUB_ENV
+          
+          cd "$MICROPYTHON_BOARD_FULL_PATH_DIR"
+          BUILD_DIR="build-$BOARD_RELEASE"
+          ls -alh "$BUILD_DIR"
+          zip -9 -r "$RELEASE_FROZEN_FNAME" "$BUILD_DIR"/firmware.*
+
+          sha256sum --tag "$(basename "$RELEASE_FROZEN_FNAME")" | tee "$RELEASE_FROZEN_FNAME_HASH"
+          
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
@@ -376,6 +424,8 @@ jobs:
           path: |
             ${{ env.RELEASE_FNAME_PATH }}
             ${{ env.RELEASE_FNAME_HASH_PATH }}
+            ${{ env.RELEASE_FROZEN_FNAME_PATH }}
+            ${{ env.RELEASE_FROZEN_FNAME_HASH_PATH }}
 
 
   deploy_release:
