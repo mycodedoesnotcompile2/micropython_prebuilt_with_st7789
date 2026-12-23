@@ -353,7 +353,7 @@ jobs:
           ls -alh build-*
           file build-*/firmware*
                 
-      - name: Pack the standard firmware
+      - name: Pack the standard firmware - without frozen modules
         run: |
           BOARD_RELEASE="${BOARD}${BOARD_VARIANT:+-$BOARD_VARIANT}"
           
@@ -395,7 +395,7 @@ jobs:
             FROZEN_MANIFEST="/app/${{ github.repository }}/ST7789/manifest.py"
 
 
-      - name: Pack frozen firmware
+      - name: Pack the frozen firmware
         if: env.NO_FROZEN_BUILD == ''
         run: |
           BOARD_RELEASE="${BOARD}${BOARD_VARIANT:+-$BOARD_VARIANT}"
