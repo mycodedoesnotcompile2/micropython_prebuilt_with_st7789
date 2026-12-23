@@ -89,7 +89,7 @@ jobs:
             BOARD: ESP32_GENERIC
             BOARD_VARIANT: OTA
             BOARD_REL_PATH: ports/esp32
-            #NO_FROZEN_BUILD: 1
+            NO_FROZEN_BUILD: 1
 
           - IDF_TARGET: esp32
             BOARD: ESP32_GENERIC
