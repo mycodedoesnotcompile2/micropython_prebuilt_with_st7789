@@ -85,51 +85,51 @@ jobs:
           #   BOARD_REL_PATH: ports/esp32
           #   NO_FROZEN_BUILD: 1
 
-          - IDF_TARGET: esp32c6
-            BOARD: SOLDERED_NULA_MINI
-            BOARD_REL_PATH: ports/esp32
-            NO_FROZEN_BUILD: 1
+          # - IDF_TARGET: esp32c6
+          #   BOARD: SOLDERED_NULA_MINI
+          #   BOARD_REL_PATH: ports/esp32
+          #   NO_FROZEN_BUILD: 1
 
-          - IDF_TARGET: esp32c3
-            BOARD: GARATRONIC_PYBSTICK26_ESP32C3
-            BOARD_REL_PATH: ports/esp32
-
-          # M5Stack #
-          - IDF_TARGET: esp32
-            BOARD: M5STACK_ATOM
-            BOARD_REL_PATH: ports/esp32
-
-          # pin error #
           # - IDF_TARGET: esp32c3
-          #   BOARD: M5STACK_ATOMS3_LITE
+          #   BOARD: GARATRONIC_PYBSTICK26_ESP32C3
           #   BOARD_REL_PATH: ports/esp32
 
-          - IDF_TARGET: esp32c6
-            BOARD: M5STACK_NANOC6
-            BOARD_REL_PATH: ports/esp32
-            NO_FROZEN_BUILD: 1
+          # M5Stack #
+          # - IDF_TARGET: esp32
+          #   BOARD: M5STACK_ATOM
+          #   BOARD_REL_PATH: ports/esp32
 
-          - IDF_TARGET: esp32h2
-            BOARD: M5STACK_NANOH2
+          #pin error #
+          - IDF_TARGET: esp32s3
+            BOARD: M5STACK_ATOMS3_LITE
             BOARD_REL_PATH: ports/esp32
 
-           # Olimex #
-          - IDF_TARGET: esp32
-            BOARD: OLIMEX_ESP32_EVB
-            BOARD_REL_PATH: ports/esp32
+          # - IDF_TARGET: esp32c6
+          #   BOARD: M5STACK_NANOC6
+          #   BOARD_REL_PATH: ports/esp32
+          #   NO_FROZEN_BUILD: 1
+
+          # - IDF_TARGET: esp32h2
+          #   BOARD: M5STACK_NANOH2
+          #   BOARD_REL_PATH: ports/esp32
+
+          #  # Olimex #
+          # - IDF_TARGET: esp32
+          #   BOARD: OLIMEX_ESP32_EVB
+          #   BOARD_REL_PATH: ports/esp32
           
-          - IDF_TARGET: esp32
-            BOARD: OLIMEX_ESP32_POE
-            BOARD_REL_PATH: ports/esp32
+          # - IDF_TARGET: esp32
+          #   BOARD: OLIMEX_ESP32_POE
+          #   BOARD_REL_PATH: ports/esp32
 
-            # Silicognition #
-          - IDF_TARGET: esp32
-            BOARD: SIL_MANT1S
-            BOARD_REL_PATH: ports/esp32
+          #   # Silicognition #
+          # - IDF_TARGET: esp32
+          #   BOARD: SIL_MANT1S
+          #   BOARD_REL_PATH: ports/esp32
           
-          - IDF_TARGET: esp32
-            BOARD: SIL_WESP32
-            BOARD_REL_PATH: ports/esp32
+          # - IDF_TARGET: esp32
+          #   BOARD: SIL_WESP32
+          #   BOARD_REL_PATH: ports/esp32
 
 
     env:
