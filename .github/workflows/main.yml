@@ -283,11 +283,10 @@ jobs:
           - IDF_TARGET: esp32
             BOARD: M5STACK_ATOM
             BOARD_REL_PATH: ports/esp32
-
-          # pin error #
-          # - IDF_TARGET: esp32c3
-          #   BOARD: M5STACK_ATOMS3_LITE
-          #   BOARD_REL_PATH: ports/esp32
+          
+          - IDF_TARGET: esp32s3
+            BOARD: M5STACK_ATOMS3_LITE
+            BOARD_REL_PATH: ports/esp32
 
           - IDF_TARGET: esp32c6
             BOARD: M5STACK_NANOC6
